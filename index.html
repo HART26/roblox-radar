@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Radar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Roblox Radar</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#141d30;--line:#263653;--blue:#3978ef;--muted:#94a7c7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef3ff;font:15px system-ui,-apple-system,sans-serif}
+main{max-width:520px;margin:auto;padding:22px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 20px}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#8eb7ff}.brand{font-size:26px;font-weight:900;letter-spacing:-1px}
+.mark{font-size:27px;color:#8eb7ff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:12px}
+.status{color:#f7c96b;font-weight:750}.arena{height:220px;position:relative;overflow:hidden;border-radius:13px;border:1px solid #33435f;background-color:#111c30;background-image:linear-gradient(#7693bd20 1px,transparent 1px),linear-gradient(90deg,#7693bd20 1px,transparent 1px);background-size:25px 25px}
+.tag{position:absolute;border:1.5px solid #fb526b;border-radius:6px;padding:6px 8px;font-size:11px;background:#fb526b20}.tag small{display:block;color:#ffb9c2}
+.player{padding:11px 0;border-bottom:1px solid #2a3850}.player:last-child{border:0}
+button{border:1px solid #38547e;background:#253b61;color:white;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer}
+button.selected{background:#2563eb;border-color:#60a5fa}.choices{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+input{width:100%;min-width:0;background:#0c1424;border:1px solid #43536e;border-radius:10px;padding:12px;color:white;font:inherit}
+.primary{width:100%;margin-top:9px;background:#2563eb}.nav{display:flex;gap:8px;margin:18px 0}.nav button{flex:1}
+.note{font-size:11px;line-height:1.5;color:#91a1bd;text-align:center;margin-top:20px}
+.hidden{display:none}.view h2{font-size:17px;margin:4px 0 12px}
+</style>
+</head>
+<body><main>
+<header><div><div class="eyebrow">GAMING COMPANION</div><div class="brand">ROBLOX RADAR</div></div><div class="mark">◈</div></header>
+<section class="panel flex"><div><div class="muted">CONNECTION STATUS</div><div class="status">DEMO MODE</div></div><span class="muted">Not connected to Roblox</span></section>
+<nav class="nav"><button class="selected" data-view="radar">Radar</button><button data-view="players">Players</button><button data-view="wallet">Robux</button></nav>
+<section id="radar" class="view">
+<div class="flex"><h2>Player radar</h2><span class="muted">Simulated arena</span></div>
+<div class="arena"><span class="muted" style="position:absolute;top:8px;left:9px">DEMO MAP</span>
+<div class="tag" style="left:10%;top:39%">Player 01<small>42 studs</small></div>
+<div class="tag" style="left:59%;top:24%">Player 02<small>18 studs</small></div>
+<div class="tag" style="left:35%;top:73%">Player 03<small>65 studs</small></div>
+<span class="muted" style="position:absolute;bottom:8px;right:8px">Illustrative only</span></div>
+<div class="panel"><b>Radar appearance</b><div class="choices"><button class="selected" data-style="boxes">Player boxes</button><button data-style="skeleton">Skeleton concept</button><button data-style="silhouette">Silhouettes</button></div><p id="style-note" class="muted">Player boxes selected.</p></div>
+</section>
+<section id="players" class="view hidden"><h2>Demo player list</h2><div class="panel">
+<div class="player flex"><b>● Player 01</b><span class="muted">42 studs</span></div>
+<div class="player flex"><b>● Player 02</b><span class="muted">18 studs</span></div>
+<div class="player flex"><b>● Player 03</b><span class="muted">65 studs</span></div>
+<p class="muted">These are sample entries, not live Roblox players.</p></div></section>
+<section id="wallet" class="view hidden"><h2>Robux spending tracker</h2><div class="panel"><label for="spend" class="muted">Robux spent</label><input id="spend" type="number" min="1" step="1" placeholder="Enter amount" style="margin-top:8px"><button id="add" class="primary">Add spending</button><div class="flex" style="margin-top:15px"><span class="muted">Recorded spending</span><b id="total">0 Robux</b></div><button id="reset" style="margin-top:12px">Reset total</button></div></section>
+<p class="note">Independent companion prototype. It does not connect to Roblox, inspect game memory, or reveal players through walls. Spending totals are stored on this device.</p>
+</main>
+<script>
+const tabs=[...document.querySelectorAll('[data-view]')],views=[...document.querySelectorAll('.view')];
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('selected',x===b));views.forEach(v=>v.classList.toggle('hidden',v.id!==b.dataset.view))}));
+document.querySelectorAll('[data-style]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-style]').forEach(x=>x.classList.toggle('selected',x===b));document.querySelector('#style-note').textContent=b.textContent+' selected (visual concept only).'}));
+let total=Number(localStorage.getItem('rr-total')||0);const display=()=>document.querySelector('#total').textContent=total.toLocaleString()+' Robux';display();
+document.querySelector('#add').addEventListener('click',()=>{const n=Number(document.querySelector('#spend').value);if(!Number.isInteger(n)||n<1)return;total+=n;localStorage.setItem('rr-total',String(total));display();document.querySelector('#spend').value=''});
+document.querySelector('#reset').addEventListener('click',()=>{total=0;localStorage.setItem('rr-total','0');display()});
+if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
